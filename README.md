@@ -1,5 +1,7 @@
 # Skyzai Pay
 
+Agents working in a clone should read [context/README.md](context/README.md) first.
+
 Accept USDC payments on Hedera with the Skyzai merchant SDK.
 The package is `skyzai-pay` and its default export is `SkyzaiPay`.
 It targets the Skyzai backend exclusively.
