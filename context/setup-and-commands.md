@@ -1,6 +1,20 @@
 # Local setup and checks
 
-Run from the clone root. The SDK requires Node ≥18.18.0. Use Node 22.12+ for the full release gate including Vite. Have npm, Git on PATH and tar available. Every test script preloads `test/helpers/run-identity.js` using Node's `--import` flag. Even unit runs need a Git checkout.
+Run from the clone root. The SDK requires Node ≥18.18.0. Use Node 22.x from 22.12.0 onward for the full release gate including Vite. Have npm, Git on PATH and tar available. Every test script preloads `test/helpers/run-identity.js` using Node's `--import` flag. Even unit runs need a Git checkout.
+
+## First run
+
+Use a Git checkout with a resolvable HEAD. From its root, run the following without a merchant key or server checkout.
+
+```sh
+node --version
+npm --version
+git rev-parse --short HEAD
+npm ci
+npm test
+```
+
+Expect a run identity line before the tests. A configured server SHA here only identifies the pin. If Git fails, check PATH and the checkout before debugging the SDK. The dashboard has a separate lockfile and needs its own install below.
 
 ## Environment
 
@@ -13,7 +27,7 @@ Run from the clone root. The SDK requires Node ≥18.18.0. Use Node 22.12+ for t
 
 ## Local release gate
 
-Follow the local gate in `RELEASE.md`. Before running the full sequence, check [server prerequisites](features/handler-tests.md). The first two commands alone install the SDK dependencies and run the three SDK suites.
+Set `SKYZAI_APP_ROOT` in this shell using the [handler preflight](features/handler-tests.md#preflight). Run the sequence in [RELEASE.md](../RELEASE.md) from the root, stopping on any failure. Skip the first install if just completed.
 
 ```sh
 npm ci

@@ -26,7 +26,7 @@ See [invoice validation](features/invoices.md) and [error handling](features/mer
 
 ## Snapshot fields
 
-`src/Payment.js:17` assigns fields from each accepted response. It does not merge arbitrary response keys.
+`src/Payment.js:17` assigns fields from each accepted response. It replaces mapped fields even when a later response omits them. Arbitrary keys such as `fullData` are never copied.
 
 | Fields | Mapping |
 | --- | --- |
@@ -38,6 +38,14 @@ See [invoice validation](features/invoices.md) and [error handling](features/mer
 | `txHash` | Defaults to null |
 | `createdAt`, `expiresAt`, `confirmedAt`, `updatedAt` | Missing or null becomes null, otherwise converted with `new Date` |
 
-Creation omits merchant identity, metadata and creation/update timestamps. Get or refresh to see stored metadata. Keep network information with the order because merchant responses omit network, token ID and decimals.
+## What to expect by operation
+
+| Operation | Pinned fixture behavior |
+| --- | --- |
+| Create | Includes ID, amount, currency, checkout links, destinations and expiry. Identity and creation/update timestamps are null on the object. Supplied metadata is stored but initially reads as `{}`. |
+| Get or refresh | Returns stored metadata, merchant fields and timestamps. A verified completion supplies `txHash` and `confirmedAt`. |
+| Cancel | Preserves checkout fields, maps `uId` to `userId` and returns a new cancelled object. Existing references keep their state until updated. |
+
+Keep network information with the order because merchant responses omit network, token ID and decimals. Treat identity fields and metadata as private when collecting diagnostics.
 
 `getStatus()`, `getQRCode()` and `getDeepLink()` read local fields. `isExpired()` also consults the local clock. `refresh()` resolves to the same object. See [monitoring](features/monitoring.md) for `startListening()`, `stopListening()` and events.

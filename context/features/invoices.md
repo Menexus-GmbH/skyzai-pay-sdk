@@ -9,12 +9,14 @@
 | `network` | mainnet by default or testnet | Production and unidentified projects refuse testnet. |
 | `metadata` | Defaults to an empty object. Rejects null and arrays. | Stored with the invoice and visible on subsequent get. |
 
+For a six-decimal token, `1.250000` represents 1,250,000 units. The client also accepts the syntax of `1.0000001`, but the pinned handler refuses that value with `AMOUNT_NOT_REPRESENTABLE` before writing. USD can remain the displayed currency even when the server resolves the USDC token.
+
 Prefer decimal strings to avoid numeric rounding. A timeout leaves creation outcome uncertain. Do not silently resubmit or switch networks. See [snapshot mapping](../data-model.md) for partial create data.
 
-## Cancellation and settlement
+## Cancellation
 
 The server accepts cancellation only for stored pending invoices. A get can derive expired from elapsed time while storage still says pending. Cancellation may then succeed. Persisted expired, unknown, cancelled and success states are refused. Cancel returns another object. Refresh the original to update its listeners. Cancellation does not reverse transfers.
 
-The server's 15-minute settlement interval includes creation and excludes exact expiry. A timely transfer can be verified later. Reconcile an expired snapshot with an explicit refresh if new evidence arrives. Private server review evidence does not constitute a merchant receipt or automatic refund.
+For a buyer report after expiry or cancellation, follow [settlement and reconciliation](settlement.md).
 
 See `test/payment.e2e.test.js:105` for raw amount rejection, line 125 for round trips, line 167 for stored states, line 348 for missing USDT and line 464 for delayed completion.

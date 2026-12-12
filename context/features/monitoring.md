@@ -15,6 +15,8 @@ Register an `error` handler before calling `startListening()`. EventEmitter trea
 | `error` | Error. HTTP 400, 401, 403 and 404 stop polling. Other errors can retry while time remains. |
 | `monitoring_stopped` | Last payment when the final poll leaves monitoring active, including a transient failure. No synthetic status change. |
 
-Terminal notifications suppress repeats of the same last notified status. Local `isExpired()` returns true for expired or a pending snapshot at or past its expiry. It never writes status. The deadline is expiry plus grace. A poll starting at or after that deadline is final. Missing or invalid expiry leaves no finite deadline. Stop explicitly on teardown.
+A current manual `refresh()` rejects directly on failure. The polling loop catches its own refresh failures and emits `error`. A superseded refresh resolves to the same object even if its request failed. Awaiting it alone cannot prove new data arrived.
+
+Terminal notifications suppress repeats of the same last notified status. Local `isExpired()` returns true for expired or a pending snapshot at or past its expiry. It never writes status. The deadline is expiry plus grace. The timer shortens its delay to reach the deadline. A poll starting at or after that deadline is final. An earlier request can finish past the deadline and still be followed by a final poll. Missing or invalid expiry leaves no finite deadline. Stop explicitly on teardown. See [late settlement](settlement.md) for reconciliation.
 
 See `test/sdk.test.js:160` for event ordering and races, line 264 for final attempts and `test/server-requirements.test.js:238` for server-derived expiry.
